@@ -28,6 +28,7 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--ring);outline-offse
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .sign{padding:2.5% 3%}.logo{height:100%;width:100%;display:flex;justify-content:center}.logo svg{height:100%;width:auto;max-width:100%;overflow:visible}
 .box .soc a{background:color-mix(in srgb,var(--ink) 10%,transparent)}
+.mp{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.62);display:grid;place-items:center;padding:16px}.mpb{width:min(340px,100%);background:#1b1b20;color:#fff1e6;border:2px solid var(--accent);border-radius:18px;padding:16px;display:grid;gap:9px;font-family:inherit}.mpt{margin:0 0 4px;font-weight:700;text-align:center;word-break:break-all}.mpb a,.mpb button{display:block;text-align:center;padding:12px;border-radius:12px;border:0;background:rgba(255,255,255,.1);color:#fff1e6;font:inherit;font-weight:700;text-decoration:none;cursor:pointer}.mpb a:hover,.mpb button:hover{background:rgba(255,106,26,.35)}.mpb .mpx{background:transparent;opacity:.7}
 </style></head><body><div id="app"></div>
 <script src="config.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -49,10 +50,19 @@ const $=(t,p,x)=>{const e=document.createElement(t);Object.assign(e,p||{});(x||[
 let edit=false,owner=false,counts={},db=null,dirty=false;
 function setTheme(){const r=document.documentElement.style;r.setProperty('--a',S.theme.a);r.setProperty('--b',S.theme.b);r.setProperty('--c',S.theme.c);if(window.bgSet)bgSet()}
 const API=(window.LINKS_API||'').replace(/\/$/,'');const U=p=>typeof p!=='string'?p:(p.indexOf('/api/')===0?API+p:p.replace(/^\/brand\//,'/'));
+function mailPick(e,l){const h=href(l);if(!/^mailto:/i.test(h))return;e.preventDefault();const to=h.replace(/^mailto:/i,'').split('?')[0],q=encodeURIComponent(to);
+const old=document.getElementById('mailpick');if(old)old.remove();
+const ov=$('div',{id:'mailpick',className:'mp'}),bx=$('div',{className:'mpb',role:'dialog',ariaLabel:'Choose how to email'});
+const t=$('p',{className:'mpt'});t.textContent='Email '+to;bx.append(t);
+const opts=[['Gmail','https://mail.google.com/mail/?view=cm&fs=1&to='+q],['Outlook','https://outlook.live.com/mail/0/deeplink/compose?to='+q],['Yahoo Mail','https://compose.mail.yahoo.com/?to='+q],['Mail app on this device','mailto:'+to]];
+opts.forEach(o=>{const a=$('a',{href:o[1],target:o[1].indexOf('mailto:')===0?'_self':'_blank',rel:'noopener'});a.textContent=o[0];a.onclick=()=>setTimeout(()=>ov.remove(),200);bx.append(a)});
+const cp=$('button',{type:'button'});cp.textContent='Copy email address';cp.onclick=()=>{if(navigator.clipboard)navigator.clipboard.writeText(to).then(()=>{cp.textContent='Copied';setTimeout(()=>ov.remove(),700)},()=>{cp.textContent=to});else cp.textContent=to};bx.append(cp);
+const cl=$('button',{type:'button',className:'mpx'});cl.textContent='Cancel';cl.onclick=()=>ov.remove();bx.append(cl);
+ov.onclick=ev=>{if(ev.target===ov)ov.remove()};ov.append(bx);document.body.append(ov);return false}
 function track(id){try{fetch(API+'/api/click',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:id}),keepalive:true}).catch(()=>{})}catch(e){}}
 function render(){setTheme();const app=document.getElementById('app');app.className=edit?'editing':'';app.textContent='';document.title=S.title;
 const main=$('main'),soc=$('div',{className:'soc'}),lk=$('div',{className:'lk'});
-S.links.forEach(l=>{if(l.type==='social'){const a=$('a',{href:href(l),target:'_blank',rel:'noopener',title:NM[l.kind],ariaLabel:NM[l.kind]});a.append(icon(l.kind));a.onclick=()=>track(l.id);soc.append(a)}else{const a=$('a',{href:href(l),target:'_blank',rel:'noopener'});a.append(l.img?$('img',{src:U(l.img),alt:''}):$('div',{className:'ph'}),$('span',{textContent:l.label||'Link'}));if(owner&&counts[l.id])a.lastChild.append($('div',{className:'n',textContent:counts[l.id]+' clicks'}));a.onclick=()=>track(l.id);lk.append(a)}});
+S.links.forEach(l=>{if(l.type==='social'){const a=$('a',{href:href(l),target:'_blank',rel:'noopener',title:NM[l.kind],ariaLabel:NM[l.kind]});a.append(icon(l.kind));a.onclick=e=>{track(l.id);return mailPick(e,l)};soc.append(a)}else{const a=$('a',{href:href(l),target:'_blank',rel:'noopener'});a.append(l.img?$('img',{src:U(l.img),alt:''}):$('div',{className:'ph'}),$('span',{textContent:l.label||'Link'}));if(owner&&counts[l.id])a.lastChild.append($('div',{className:'n',textContent:counts[l.id]+' clicks'}));a.onclick=e=>{track(l.id);return mailPick(e,l)};lk.append(a)}});
 
 const box=$('div',{className:'box'},[soc,$('p',{className:'bio',textContent:S.bio}),lk]);const sign=$('h1',{className:'sr',textContent:S.title});
 main.append($('div',{className:'stage'},[$('div',{className:'art'},[sign,bearEl()]),box]));
