@@ -48,7 +48,7 @@ function href(l){const u=(l.url||'').trim();if(l.kind==='email')return 'mailto:'
 const $=(t,p,x)=>{const e=document.createElement(t);Object.assign(e,p||{});(x||[]).forEach(c=>e.append(c));return e};
 let edit=false,owner=false,counts={},db=null,dirty=false;
 function setTheme(){const r=document.documentElement.style;r.setProperty('--a',S.theme.a);r.setProperty('--b',S.theme.b);r.setProperty('--c',S.theme.c);if(window.bgSet)bgSet()}
-const API=(window.LINKS_API||'').replace(/\/$/,'');const U=p=>typeof p==='string'&&p.indexOf('/api/')===0?API+p:p;
+const API=(window.LINKS_API||'').replace(/\/$/,'');const U=p=>typeof p!=='string'?p:(p.indexOf('/api/')===0?API+p:p.replace(/^\/brand\//,'/'));
 function track(id){try{fetch(API+'/api/click',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:id}),keepalive:true}).catch(()=>{})}catch(e){}}
 function render(){setTheme();const app=document.getElementById('app');app.className=edit?'editing':'';app.textContent='';document.title=S.title;
 const main=$('main'),soc=$('div',{className:'soc'}),lk=$('div',{className:'lk'});
