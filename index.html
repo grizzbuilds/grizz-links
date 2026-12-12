@@ -99,7 +99,7 @@ s+='<g transform="translate(268 102)"><rect width="152" height="52" rx="6" fill=
 function bearEl(){return $('img',{className:'fb',src:U(S.hero),alt:'Grizz Links logo: a muscular grizzly bear holding a sign'})}
 S.bg=Object.assign({mode:'aurora',pal:'grizz',soft:true,spd:'slow'},S.bg||{});
 const PALS={logo:['#0b0b0e','#1b1613','#5e2a0e','#c24a0f','#ffb98a'],grizz:['#140800','#4a1c00','#b34700','#ff7a1a','#ffd9b0'],ocean:['#021b2b','#05476b','#0a7fa8','#2ec4b6','#d8fff4'],forest:['#0a1a10','#14442a','#2e7d4f','#8fc98a','#e6f5d0'],lavender:['#1b1030','#4b2f7a','#8a63c7','#c3a6f0','#f2eaff'],rose:['#2a0f1c','#7a2a4f','#d4557f','#f6a1bd','#fff0f5'],midnight:['#050816','#101a46','#27388f','#5b7bd6','#cfe0ff'],mint:['#06201c','#0f5c50','#2fb09a','#8ee6cf','#eafff8'],sand:['#2b1d10','#6b4a2a','#b8894f','#e6c58c','#fff3dc'],cherry:['#1c0006','#5e0a1d','#b3122f','#ff4d6d','#ffe0e6'],coral:['#06222b','#0b5563','#1fa2a6','#ff7f6b','#ffe3d6'],mono:['#0c0c0c','#2a2a2a','#5a5a5a','#a0a0a0','#eeeeee'],neon:['#12002b','#6a00f4','#00e5ff','#ff2bd6','#ffffff'],toxic:['#031a05','#0a5a1c','#39ff14','#c6ff00','#f4ffd0'],ice:['#04122e','#0b4a9a','#2ec5ff','#bff3ff','#ffffff'],gold:['#120a00','#5c1d00','#d4890a','#ffd23f','#fff6c8'],lava:['#1a0000','#a30d00','#ff5a00','#ffb300','#fff2a8']};
-const MODES={blocks:{c:60},sparks:{c:60},stack:{c:60},aurora:{c:72,s:1},lava:{c:72,s:1},mesh:{c:64,s:1},contour:{c:120,s:1},waves:{c:72,s:1},sunrise:{c:48,s:1},still:{c:48,s:1},twinkle:{c:80},rain:{c:70},clouds:{c:64},water:{c:70},skyline:{c:64},checker:{c:64},dots:{v:1},bubbles:{v:1},fireflies:{v:1},ripples:{g:1}};
+const MODES={plasma:{c:72,s:1},nebula:{c:96,s:1},galaxy:{c:96,s:1},tunnel:{c:80,s:1},stripes:{c:72,s:1},synthwave:{c:96},fire:{c:64},embers:{c:64},snow:{c:70},matrix:{c:70},blocks:{c:60},sparks:{c:60},stack:{c:60},aurora:{c:72,s:1},lava:{c:72,s:1},mesh:{c:64,s:1},contour:{c:120,s:1},waves:{c:72,s:1},sunrise:{c:48,s:1},still:{c:48,s:1},twinkle:{c:80},rain:{c:70},clouds:{c:64},water:{c:70},skyline:{c:64},checker:{c:64},dots:{v:1},bubbles:{v:1},fireflies:{v:1},ripples:{g:1}};
 const hx=h=>{const n=parseInt(h.slice(1),16);return[n>>16,n>>8&255,n&255]};
 const rgb=(c,a)=>'rgba('+c[0]+','+c[1]+','+c[2]+','+(a==null?1:a)+')';
 const pal=()=>{let p=PALS[S.bg.pal];if(p)p=p.map(hx);else{const a=hx(S.theme.a),b=hx(S.theme.b),c=hx(S.theme.c);p=[c.map(v=>v*.22|0),c,b,a,[255,244,200]]}
@@ -145,6 +145,16 @@ case'rain':{const h=hs(x,3.7),sp=.8+h*1.4,y0=(t*sp*6+h*R*3)%(R*1.7),d=y0-y;retur
 case'clouds':{const n=fbm(u*a*4.4+t*.03,w*7+t*.005);return .5+sm(.42,.78,n)*2.1+w*.3}
 case'water':{const s=Math.sin(x*.32+t*.7+Math.sin(y*.55+t*.6)*1.3),sp=hs(x,y)>.985?1.8:0;return .7+w*1.3+(s>.75?.9:0)+sp}
 case'skyline':{const b=Math.floor(x/5),hg=R*(.16+.42*hs(b,7.7));if(y>R-hg){const wx=x%5;if((wx===1||wx===3)&&y%3===0){const wi=hs(x,y);return wi+Math.sin(t*.25+wi*9)*.4>.75?3.1:.3}return .15}const s=hs(x+9,y);return s>.975?2.4+(Math.sin(t*.7+s*70)*.5+.5)*1.4:.8+w*1.1}
+case'plasma':{const v=Math.sin(u*a*11+t*.5)+Math.sin(w*9-t*.4)+Math.sin((u*a+w)*8+t*.3)+Math.sin(Math.hypot(u*a-a/2,w-.5)*16-t*.6),q=Math.sin(v*1.6)*.5+.5;return .15+q*3.8}
+case'nebula':{const q=fbm(u*a*2+t*.02,w*2-t*.01),n=fbm(u*a*2+q*1.8+t*.01,w*2+q*1.8),s=hs(x,y)>.993?1.6:0;return .2+sm(.3,.82,n)*3.2+s}
+case'galaxy':{const dx=(u-.5)*a,dy=w-.45,r=Math.hypot(dx,dy),an=Math.atan2(dy,dx),arm=Math.max(0,Math.sin(an*2-Math.log(r+.03)*5+t*.25));return .25+arm*1.9*Math.exp(-r*2.2)+Math.exp(-r*r*60)*2.6+(hs(x,y)>.99?1.5*(Math.sin(t+hs(y,x)*40)*.5+.5):0)}
+case'tunnel':{const dx=(u-.5)*a,dy=w-.5,r=Math.hypot(dx,dy)+.001,an=Math.atan2(dy,dx),z=.35/r+t*.5,ring=Math.sin(z*6)*.5+.5,sp=Math.sin(an*8+z*1.5)*.5+.5;return .3+Math.min(1,r*3)*(ring*1.8+sp*.8)}
+case'stripes':{const v=Math.sin((u*a+w)*14-t*.8)*.5+.5,g=Math.sin((u*a-w)*5+t*.3)*.5+.5;return .5+v*1.8+g*.6}
+case'synthwave':{const h=.58;if(w<h){const dx=(u-.5)*a,dy=w-.42,sr=Math.hypot(dx,dy);if(sr<.17&&!(dy>0&&Math.sin(dy*90)>.2))return 3.3+(1-w)*.6;return .2+w*1.4+(hs(x,y)>.985&&w<.4?2.4:0)}const yy=(w-h)/(1-h),z=1/(yy+.06),gx=(u-.5)*a*z*2.4,fz=((z*.9+t*.6)%1+1)%1,fx=((gx%1)+1)%1,lz=fz<.12*Math.min(1,yy*3+.2),lx=Math.abs(fx-.5)>.5-.03*Math.min(z,4);return .5+yy*.4+(lz||lx?2.9:0)}
+case'fire':{const n=fbm(u*a*5,w*4+t*.9),v=w*w*3.4+(n-.5)*2.6-.4;return Math.max(0,v)}
+case'embers':{const sp=1.5+hs(x,1.3)*2,yy=y+t*sp*3,e=hs(x,Math.floor(yy))>.985?2.6*w+.8:0;return .15+Math.exp((w-1)*5)*2.2+e}
+case'snow':{let v=.3+w*.65;for(let k=0;k<3;k++){const yy=y-t*(1.2+k*.9),xx=Math.round(x+Math.sin(yy*.12+k*2)*1.6);if(hs(xx+k*31,Math.floor(yy))>.9965-k*.0012){v=2.4+k*.55;break}}return v}
+case'matrix':{const h=hs(x,5.1),sp=.6+h*1.6,hd=((t*sp*5+h*R*4)%(R*1.5)),d=hd-y;return d>=0&&d<16?(d<1?3.9:2.8-d*.14+(hs(x,y+Math.floor(t*3))>.7?.4:0)):.15}
 case'checker':return ((Math.floor((x+t*1.1)/3)+Math.floor((y+t*.7)/3))&1)?1.5:1}return 0}
 function fDraw(t,m){const {cols,rows,cell,E,Hc,img}=F,d=img.data,P=PL,M=MODES[m],gx=PT.x/cell,gy=PT.y/cell,st=PT.down?1:.4;
 const pxg=PT.px==null?gx:PT.px/cell,pyg=PT.py==null?gy:PT.py/cell,spd=Math.hypot(gx-pxg,gy-pyg),steps=PT.on?Math.max(1,Math.ceil(spd*1.5)):0,pts=[];
