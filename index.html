@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><title>Grizz Links</title>
+<html lang="en" class="wait"><head><meta charset="utf-8"><title>Grizz Links</title>
 <meta name="claude:search" content="Editable link-in-bio page, like Linktree, for Grizz (Caden), who sells video games, cars, clothing and jewelry. A muscular grizzly bear logo sits on top of a framed box of link cards and social icons. Dark charcoal and orange look with a calm, slowly moving background.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
@@ -31,12 +31,15 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--ring);outline-offse
 .sign{padding:2.5% 3%}.logo{height:100%;width:100%;display:flex;justify-content:center}.logo svg{height:100%;width:auto;max-width:100%;overflow:visible}
 .box .soc a{background:color-mix(in srgb,var(--ink) 10%,transparent)}
 .mp{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.62);display:grid;place-items:center;padding:16px}.mpb{width:min(340px,100%);background:#1b1b20;color:#fff1e6;border:2px solid var(--accent);border-radius:18px;padding:16px;display:grid;gap:9px;font-family:inherit}.mpt{margin:0 0 4px;font-weight:700;text-align:center;word-break:break-all}.mpb a,.mpb button{display:block;text-align:center;padding:12px;border-radius:12px;border:0;background:rgba(255,255,255,.1);color:#fff1e6;font:inherit;font-weight:700;text-decoration:none;cursor:pointer}.mpb a:hover,.mpb button:hover{background:rgba(255,106,26,.35)}.mpb .mpx{background:transparent;opacity:.7}
+html.wait body{opacity:0;animation:glrev 0s 4s forwards}@keyframes glrev{to{opacity:1}}body{transition:opacity .25s ease}
 </style></head><body><div id="app"></div>
 <script src="config.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script type="application/json" id="state">{"title": "Grizz Links", "bio": "I buy and sell video games, cars and car parts, clothing, jewelry, and more. Check out my stores and socials below!", "theme": {"a": "#ff5a00", "b": "#7a2e08", "c": "#16161a"}, "hero": "/brand/links-hero.png", "links": [{"id": "s1", "type": "social", "kind": "instagram", "url": "https://www.instagram.com/caden.whims"}, {"id": "s2", "type": "social", "kind": "snapchat", "url": "https://story.snapchat.com/s/cdogg247"}, {"id": "s3", "type": "social", "kind": "email", "url": "support@grizzgames.com"}, {"id": "l1", "type": "link", "label": "Modded Consoles", "url": "https://grizzgames.com", "img": "/brand/links-l1.png"}, {"id": "l2", "type": "link", "label": "Facebook Marketplace", "url": "https://www.facebook.com/profile.php?id=61597045364226", "img": "/brand/links-l2.png"}], "bg": {"mode": "contour", "pal": "logo", "soft": true, "spd": "slow"}}</script>
 <script>
 const S=JSON.parse(document.getElementById('state').textContent);
+let GL_CACHE=null;try{GL_CACHE=localStorage.getItem('gl_state');if(GL_CACHE){const c=JSON.parse(GL_CACHE);if(c&&c.links){Object.keys(S).forEach(k=>delete S[k]);Object.assign(S,c)}else GL_CACHE=null}}catch(e){GL_CACHE=null}
+let GL_SHOWN=false;function glShow(){if(GL_SHOWN)return;GL_SHOWN=true;const go=()=>requestAnimationFrame(()=>document.documentElement.classList.remove('wait'));const im=document.querySelector('.art .fb');if(!im||im.complete)return go();let d=0;const f=()=>{if(!d){d=1;go()}};im.addEventListener('load',f);im.addEventListener('error',f);setTimeout(f,1200)}
 const TOUCH=matchMedia('(pointer:coarse)').matches;const VH=()=>Math.max(innerHeight,document.documentElement.clientHeight,TOUCH&&window.screen?screen.height:0);
 const PH=()=>{const a=document.getElementById('app');const b=a?a.getBoundingClientRect().bottom+scrollY:0;return Math.ceil(Math.max(VH(),b))};
 let lastW=innerWidth,lastH=0;const RS=[];const onW=f=>RS.push(f);const reSize=()=>{lastW=innerWidth;lastH=PH();RS.forEach(f=>f())};
@@ -176,6 +179,7 @@ if(M.g){if(BG){BG.U.uT.value=t;BG.r.render(BG.sc,BG.cam)}}else if(M.v){if(V)vDra
 bgApply();requestAnimationFrame(loop);
 
 render();reSize();addEventListener('load',reSize);
-fetch(API+'/api/links',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(c=>{if(c&&c.links){Object.keys(S).forEach(k=>delete S[k]);Object.assign(S,c);render();if(window.bgApply)bgApply()}}).catch(()=>{});
+setTimeout(glShow,GL_CACHE?700:2500);
+fetch(API+'/api/links',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(c=>{if(c&&c.links){const j=JSON.stringify(c);try{localStorage.setItem('gl_state',j)}catch(e){}if(j!==JSON.stringify(S)){Object.keys(S).forEach(k=>delete S[k]);Object.assign(S,c);render();if(window.bgApply)bgApply();reSize()}}}).catch(()=>{}).finally(glShow);
 try{if(!sessionStorage.getItem('gl_v')){sessionStorage.setItem('gl_v','1');track('_view')}}catch(e){track('_view')}
 </script></body></html>
